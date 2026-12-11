@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<!--
+  App Resiliente · modelo para os municípios
+  © 2026 Coordenador Municipal de Proteção Civil de Braga
+  Licenciado ao abrigo da EUPL v1.2 (ver LICENSE). Configuração do município: config.js.
+-->
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Resiliente</title>
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_PT">
+<meta property="og:site_name" content="Proteção Civil">
+<meta property="og:title" content="Resiliente">
+<meta property="og:description" content="Avisos, previsões meteo, contactos úteis, kit de emergência, autoproteção e muito mais.">
+<meta name="description" content="Avisos, previsões meteo, contactos úteis, kit de emergência, autoproteção e muito mais.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0b1220" id="metaTema">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("bp_theme")||"dark"}catch(e){document.documentElement.dataset.theme="dark"}</script>
+<script src="config.js"></script>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Resiliente">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<style>
+:root{--outer:#05080f;--bg:#0b1220;--card:#141e33;--ink:#eef2f8;--mut:#a3b0c7;--line:#26324d;--pri:#6db3ff;--btn:#1f6feb;--pri2:#173258;--ok:#46d98b;--okbg:#10301f;--warn:#ffb454;--warnbg:#3a2a10;--red:#ff7a7a;--redbg:#3d171b;--yel:#ffd54a;--yelbg:#3a3210;--inp:#0e1729;--inpb:#3a4868;--navbg:rgba(14,22,40,.92);--navfill:rgba(109,179,255,.22);--ptb:#141e33;--r:16px;--glow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.35)}
+:root[data-theme=light]{--outer:#d9dee5;--bg:#f4f5f7;--card:#fff;--ink:#1b2430;--mut:#667085;--line:#e4e7ec;--pri:#0b5cab;--btn:#0b5cab;--pri2:#e8f1fb;--ok:#1a7f4b;--okbg:#e7f6ee;--warn:#b54708;--warnbg:#fff4e5;--red:#c0262d;--redbg:#fdecec;--yel:#a16207;--yelbg:#fef7d6;--inp:#fff;--inpb:#cfd4dc;--navbg:rgba(255,255,255,.94);--navfill:var(--navfill);--glow:0 1px 2px rgba(16,24,40,.05),0 6px 18px rgba(16,24,40,.07)}
+html{color-scheme:dark}html[data-theme=light]{color-scheme:light}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--outer);color:var(--ink);display:flex;justify-content:center;align-items:center}
+.phone{width:430px;max-width:100%;height:100%;max-height:860px;background:var(--bg);display:flex;flex-direction:column;overflow:hidden}
+@media(min-width:520px){.phone{height:calc(100% - 40px);border-radius:28px;box-shadow:0 20px 60px rgba(0,0,0,.25)}}
+@media(max-width:519px){.phone{max-height:none}}
+header{background:linear-gradient(135deg,#071f45 0%,#0a4a9c 55%,#1673d6 100%);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 16px 14px;border-radius:0 0 26px 26px;box-shadow:0 8px 24px rgba(11,92,171,.28);position:relative;z-index:2}
+.hd1{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header h1{font-size:20px;font-weight:800;letter-spacing:-.2px;line-height:1.1}
+header p{font-size:11.5px;opacity:.9;margin-top:4px;white-space:nowrap}
+.logos{background:#fff;border-radius:14px;padding:5px 9px;display:flex;box-shadow:0 2px 10px rgba(0,0,0,.18);flex:none}
+.logos img{height:34px;width:auto;display:block}
+.relogio{margin:12px auto 0;width:max-content;max-width:100%;display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-radius:99px;padding:6px 16px;font-variant-numeric:tabular-nums}
+.relogio b{font-size:19px;font-weight:800;letter-spacing:.5px}
+.relogio span{font-size:12px;opacity:.95;text-transform:capitalize;border-inline-start:1px solid rgba(255,255,255,.4);padding-inline-start:10px}
+main{flex:1;overflow-y:auto;padding:16px 14px 20px;-webkit-overflow-scrolling:touch}
+nav{display:flex;background:var(--navbg);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-radius:24px 24px 0 0;box-shadow:0 -6px 24px rgba(0,0,0,.25);padding:7px 6px calc(7px + env(safe-area-inset-bottom));position:relative;z-index:2}
+nav button{flex:1;border:0;background:none;padding:2px 0;font-size:11px;font-weight:500;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;transition:color .2s}
+nav button .i{width:54px;height:30px;border-radius:99px;display:grid;place-items:center;position:relative;transition:background .25s,transform .25s}
+nav button .i svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:transform .25s}
+nav button:active .i{transform:scale(.9)}
+nav button.on{color:var(--pri);font-weight:700}
+nav button.on .i{background:var(--pri2)}
+nav button.on .i svg{fill:rgba(11,92,171,.16);animation:pop .35s ease}
+nav .pt{position:absolute;top:2px;inset-inline-end:11px;width:9px;height:9px;border-radius:50%;background:var(--red);border:2px solid var(--bg)}
+@keyframes pop{0%{transform:scale(.7)}60%{transform:scale(1.18)}100%{transform:scale(1)}}
+@keyframes up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+main>*{animation:up .38s both}
+main>*:nth-child(2){animation-delay:.04s}main>*:nth-child(3){animation-delay:.08s}main>*:nth-child(4){animation-delay:.12s}main>*:nth-child(5){animation-delay:.16s}main>*:nth-child(n+6){animation-delay:.2s}
+.card,.tile,.alert,.mun{border-color:transparent;box-shadow:var(--glow)}
+.card,.tile,.alert,.sos,.mun{border-radius:20px}
+.sos{background:linear-gradient(135deg,#c0262d,#e0453b);box-shadow:0 8px 22px rgba(224,69,59,.35)}
+.mun{border:2px solid var(--red)}
+.tile,.sos,.mun,.tabs button{transition:transform .15s,box-shadow .15s}
+.tile:active,.sos:active,.mun:active,.tabs button:active{transform:scale(.97)}
+.tile{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start}
+.tile .i{width:36px;height:36px;border-radius:12px;background:var(--pri2);display:grid;place-items:center;font-size:20px;margin-bottom:6px}.tile .i svg{width:22px;height:22px}
+.card{background:var(--card);border-radius:var(--r);padding:14px;margin-bottom:12px;border:1px solid var(--line)}
+h2{font-size:16px;margin-bottom:8px}
+h3{font-size:14px;margin-bottom:4px}
+.mut{color:var(--mut);font-size:13px;line-height:1.4}
+a{color:var(--pri)}
+.sosrow{display:grid;grid-template-columns:1fr 1.35fr;gap:10px;margin-bottom:12px}.sosrow a{text-decoration:none;border-radius:var(--r);padding:11px 13px;display:block}.sosrow b{font-size:21px;display:block;line-height:1.2}.sosrow span{font-size:12px;line-height:1.25;display:block;margin-top:2px}.s1{background:linear-gradient(135deg,#c62828,#e5483d);color:#fff}.s2{background:var(--card);border:2px solid var(--red);color:var(--ink)}.s2 b{color:var(--red)}
+.sos{background:linear-gradient(135deg,#c62828,#e5483d);color:#fff;border-radius:var(--r);padding:14px;display:flex;align-items:center;gap:12px;margin-bottom:12px;text-decoration:none}
+.mun{background:var(--card);border:2px solid var(--red);color:var(--ink);border-radius:var(--r);padding:12px 14px;display:flex;align-items:center;gap:12px;margin-bottom:12px;text-decoration:none}
+.mun b{font-size:19px;color:var(--red);white-space:nowrap}.mun span{font-size:12.5px;line-height:1.35}
+.sos b{font-size:22px}.sos span{font-size:12.5px;line-height:1.35;opacity:.95}
+.alert{border-radius:var(--r);padding:12px 14px;margin-bottom:12px;font-size:13.5px;line-height:1.4}
+.alert.i{background:var(--pri2);color:var(--pri)}.alert.y{background:#ffd600;color:#2b2300}.alert.o{background:#ff9800;color:#241500}.alert.r{background:#d32f2f;color:#fff}.alert.g{background:var(--okbg);color:var(--ok)}
+.alert.y,.alert.o,.alert.r{font-weight:500}.alert small{opacity:1;font-weight:600}.alert b{display:block;font-size:14px;margin-bottom:2px}
+.alert small{opacity:.85}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:10px 12px;text-align:start;cursor:pointer;font:inherit;color:inherit}
+.tile b{font-size:14px;display:block;line-height:1.2}
+.tile small{color:var(--mut);font-size:11.5px;line-height:1.25;margin-top:2px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.bar{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;background:var(--ok);width:0;transition:width .3s}
+.tabs{display:flex;gap:6px;margin-bottom:12px;overflow-x:auto}
+.tabs button{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:7px 13px;font-size:13px;white-space:nowrap;cursor:pointer;color:var(--ink)}
+.tabs button.on{background:var(--btn);color:#fff;border-color:var(--btn)}
+.item{display:flex;align-items:center;gap:12px;padding:11px 2px;border-bottom:1px solid var(--line);font-size:14.5px;cursor:pointer}
+.item:last-child{border:0}
+.item input{width:22px;height:22px;accent-color:var(--ok);flex:none}
+.item.done span{text-decoration:line-through;color:var(--mut)}
+label.f{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
+input[type=text],input[type=tel],select{width:100%;padding:11px;border:1px solid var(--inpb);border-radius:10px;font:inherit;font-size:16px;background:var(--inp);color:var(--ink)}
+.btn{display:block;width:100%;padding:13px;border:0;border-radius:12px;background:var(--btn);color:#fff;font-size:15px;font-weight:600;cursor:pointer;margin-top:12px;text-align:center;text-decoration:none}
+.btn.s{background:var(--pri2);color:var(--pri)}
+.row{display:flex;gap:8px}.row>*{flex:1;min-width:0}
+.step{display:flex;gap:10px;margin:8px 0;font-size:14px;line-height:1.4}
+.step em{flex:none;width:24px;height:24px;border-radius:50%;background:var(--btn);color:#fff;font-style:normal;display:grid;place-items:center;font-size:12px;font-weight:700}
+.back{border:0;background:none;color:var(--pri);font-size:14px;margin-bottom:8px;cursor:pointer;padding:2px 0}
+.del{border:0;background:none;color:var(--red);font-size:18px;cursor:pointer;padding:4px 8px}
+.wx{display:flex;gap:6px;overflow-x:auto}.wx>div{min-width:62px}
+.wx>div{flex:1;text-align:center;background:var(--bg);border-radius:12px;padding:10px 4px}
+.wx .d{font-size:12px;color:var(--mut)}
+.wx .e{font-size:26px;margin:2px 0}
+.wx .t{font-size:15px;font-weight:700}
+.wx .t small{font-weight:400;color:var(--mut)}
+.wx .p{font-size:11.5px;color:var(--mut);line-height:1.35;margin-top:3px}
+.avbtn{display:flex;align-items:center;justify-content:space-between;width:100%;text-align:start;border:0;border-radius:var(--r);padding:13px 14px;margin-bottom:12px;font:inherit;font-size:14px;cursor:pointer;line-height:1.3}
+.chev,.chev0{display:inline-block}[dir=rtl] .chev,[dir=rtl] .chev0{transform:scaleX(-1)}a[href^="tel:"],.num{direction:ltr;unicode-bidi:isolate;display:inline-block}
+.avbtn small{font-size:12.5px;opacity:.9}.avbtn .chev{font-size:26px;opacity:.7}
+.avbtn.m,.alert.m{background:#7f0000;color:#fff}.avbtn.g{background:var(--okbg);color:var(--ok)}.avbtn.y{background:#ffd600;color:#2b2300}.avbtn.o{background:#ff9800;color:#241500}.avbtn.r{background:#d32f2f;color:#fff}.avbtn.i{background:var(--pri2);color:var(--pri)}
+.modal{position:fixed;inset:0;background:rgba(2,6,14,.7);display:flex;align-items:flex-end;justify-content:center;z-index:50}
+.sheet{background:var(--bg);width:100%;max-width:430px;max-height:88%;overflow-y:auto;border-radius:22px 22px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));animation:up .25s ease}
+@keyframes up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+.sheet h2{font-size:18px;margin-bottom:6px}
+.sheet .logo{width:56px;height:56px;border-radius:14px;margin-bottom:10px}
+.sheet ol{padding-inline-start:20px;margin:8px 0;font-size:14px;line-height:1.5}
+.stat{font-size:11.5px;color:var(--mut);margin-top:8px}
+.foot{font-size:11.5px;color:var(--mut);text-align:center;line-height:1.4;padding:4px 8px 0}
+
+.hd2{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;margin-top:12px}
+.hd2 .relogio{margin:0}
+.lang{justify-self:end;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:99px;padding:6px 10px;font:inherit;font-size:12px;cursor:pointer;white-space:nowrap}
+.item2{border-bottom:1px solid var(--line)}.item2:last-child{border:0}.item2 .item{border:0;padding-bottom:4px}
+.vrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:0 2px 10px 34px;font-size:12.5px;color:var(--mut)}
+.vrow input[type=date]{border:1px solid var(--inpb);border-radius:8px;padding:5px 7px;font:inherit;font-size:13px;background:var(--inp);color:var(--ink);color-scheme:inherit}
+.meds{padding:0 2px 12px 34px;font-size:13px}.meds>b{display:block;margin-bottom:6px}.meds .mp{margin:8px 0 10px}.meds .mp>span{display:block;margin-bottom:4px}.mrow{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:4px 0}.mrow input[type=text]{flex:1 1 140px;min-width:0;border:1px solid var(--inpb);border-radius:8px;padding:6px 8px;font:inherit;font-size:14px;background:var(--inp);color:var(--ink)}.mrow input[type=date]{border:1px solid var(--inpb);border-radius:8px;padding:5px 7px;font:inherit;font-size:13px;background:var(--inp);color:var(--ink);color-scheme:inherit}
+.bdg{border-radius:99px;padding:2px 8px;font-size:11.5px;font-weight:700}.bdg.r{background:var(--redbg);color:var(--red)}.bdg.o{background:var(--warnbg);color:var(--warn)}
+.pto{margin-top:6px}.ptb{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:6px;font-size:13px}
+.lnk{border:0;background:none;color:var(--pri);font:inherit;font-size:13px;cursor:pointer;padding:2px 0;text-decoration:underline}
+.rk{width:100%;border:0;background:none;font:inherit;text-align:start;color:inherit;align-items:center}
+.item.gc{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:13px 14px;margin-bottom:10px;width:100%}.priv{color:var(--red);font-weight:700;font-size:13px;margin-top:8px}.rki{font-size:22px;width:34px;text-align:center}.chev2{font-size:22px;color:var(--mut)}
+.cartao h2{margin-bottom:10px}.cartao h3{margin:10px 0 2px}
+.cl{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}
+.cl b{flex:none}.cl span{text-align:end;color:var(--ink)}
+.cl.big{font-size:17px}.cl.big b{color:var(--red)}
+@media print{
+ :root[data-theme]{--ink:#111;--mut:#555;--line:#ddd;--card:#fff;--red:#c0262d;--pri:#0b5cab;--bg:#fff}
+ body{background:#fff;display:block}.phone{display:none!important}
+ #modal{position:static;background:none;display:block}
+ #modal .sheet{max-width:none;max-height:none;overflow:visible;border-radius:0;background:#fff;padding:0;animation:none}
+ .noprint{display:none!important}
+}
+</style>
+</head>
+<body>
+<div class="phone">
+  <header>
+    <div class="hd1"><div><h1 id="appNome">Resiliente</h1><p id="hsub"></p></div>
+    <div class="logos" id="appLogos"></div></div>
+    <div class="hd2"><button class="lang" id="btnTema" aria-label="Tema / Theme" style="justify-self:start">☀️</button><div class="relogio" aria-live="off"><b id="rHora">--:--</b><span id="rData"></span></div><button class="lang" id="btnLang" aria-label="Idioma / Language">🌐 <b id="langCod">PT</b></button></div>
+  </header>
+  <main id="main"></main>
+  <nav id="nav"></nav>
+</div>
+
+<script src="lang-pt.js?v=45"></script>
+<script>
+/* ===== CONFIGURAÇÃO: vem de config.js (window.APP). Não altere este ficheiro para configurar o município. ===== */
+if(!window.APP){document.addEventListener("DOMContentLoaded",()=>{document.body.innerHTML='<div style="font:16px system-ui;padding:40px;max-width:600px;margin:auto"><h2>App Resiliente · modelo</h2><p>Falta a configuração do município (<code>config.js</code>). Copie o pacote do seu concelho da pasta <code>municipios/</code> para a raiz. Ver <code>GUIA.md</code>.</p></div>'})}
+const APP=Object.assign({municipio:'Município',de:'de',nome:'',areaIpma:'BRG',ipmaLocal:1030300,ipmaLocalNome:'Braga',dico:'',lat:41.55,lon:-8.42,
+  telMunicipal:'',local:{bombeiros:'',psp:'',gnr:'',smpc:''},hospital:{nome:'',desc:'',tel:''},csrepcTel:['253 600 560','253 201 350'],
+  smpc:{tel:'',email:'',desc:''},cruzVermelha:{tel:'',desc:''},policiaMunicipal:null,sobrantes:null,riscos:{},riscosExcluir:[],logos:'',cor:'#0b5cab'},window.APP||{});
+if(!APP.nome)APP.nome=APP.municipio+' Resiliente';
+const CFG={AREA_IPMA:APP.areaIpma,IPMA_LOCAL:APP.ipmaLocal,DICO:APP.dico,LAT:APP.lat,LON:APP.lon,TEL_MUNICIPAL:APP.telMunicipal,
+  LOCAL:Object.assign({bombeiros:'',psp:'',gnr:'',smpc:''},APP.local||{}),HOSPITAL_TEL:(APP.hospital||{}).tel||'',CSREPC_TEL:APP.csrepcTel||[],
+  SMPC_TEL:(APP.smpc||{}).tel||'',SMPC_EMAIL:(APP.smpc||{}).email||'',CRUZ_VERMELHA_TEL:(APP.cruzVermelha||{}).tel||''};
+/* textos próprios do município (substituem as traduções; ficam em português) */
+const OVR={};
+if(APP.hospital&&APP.hospital.nome)OVR.c_hosp=APP.hospital.nome;
+if(APP.cruzVermelha&&APP.cruzVermelha.desc!=null)OVR.c_cv_d=APP.cruzVermelha.desc;
+if(APP.policiaMunicipal)OVR.c_pm_d=APP.policiaMunicipal.desc||'';
+OVR.pc_sm_d=(APP.smpc&&APP.smpc.desc)||'Prevenção, planeamento e informação. Não é linha de emergência.';
+OVR.meteo_foot_ipma='Previsão do IPMA para '+APP.ipmaLocalNome+': probabilidade de chuva e vento por dia.';
+if(APP.sobrantes){OVR.qm_cb=APP.sobrantes.nome+' (email à Proteção Civil)';OVR.qm_cb_d=APP.sobrantes.desc||'';OVR.qm_s='ICNF e '+APP.sobrantes.nome}else OVR.qm_s='ICNF';
+document.title=APP.nome;
+document.addEventListener("DOMContentLoaded",()=>{const h=document.getElementById("appNome");if(h)h.textContent=APP.nome;
+  const g=document.getElementById("appLogos");if(g&&APP.logos)g.innerHTML='<img src="'+APP.logos+'" alt="Município '+APP.de+' '+APP.municipio+' e Serviço Municipal de Proteção Civil" style="max-height:46px;width:auto">';});
+
+const TZ="Europe/Lisbon";
+const PPL={pt:"Política de privacidade",en:"Privacy policy",es:"Política de privacidad",fr:"Politique de confidentialité",hi:"गोपनीयता नीति",ne:"गोपनीयता नीति",ur:"رازداری کی پالیسی",zh:"隐私政策",uk:"Політика конфіденційності"};
+const LOC={pt:"pt-PT",en:"en-GB",es:"es-ES",fr:"fr-FR",hi:"hi-IN",zh:"zh-CN",ne:"hi-IN",ur:"ur-PK",uk:"uk-UA"};
+const LANGS=[["pt","PT","Português"],["en","EN","English"],["es","ES","Español"],["fr","FR","Français"],["hi","HI","हिन्दी"],["ne","NE","नेपाली"],["ur","UR","اردو"],["zh","ZH","中文（简体）"],["uk","UK","Українська"]];
+
+/* ===== CONTEÚDO (estrutura; os textos estão em lang-xx.js) ===== */
+const SV=p=>`<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
+const TABS=[
+["home",SV('<path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/>')],
+["kit",SV('<path d="M6 9.5A3.5 3.5 0 0 1 9.5 6h5A3.5 3.5 0 0 1 18 9.5V19a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2z"/><path d="M9 6V4.8A1.8 1.8 0 0 1 10.8 3h2.4A1.8 1.8 0 0 1 15 4.8V6"/><rect x="9" y="13" width="6" height="4.5" rx="1"/>')],
+["plan",SV('<circle cx="9" cy="8" r="3"/><path d="M3.5 19.5a5.5 5.5 0 0 1 11 0"/><circle cx="17" cy="9.5" r="2.3"/><path d="M16.2 14.2a4.6 4.6 0 0 1 4.8 4.6"/>')],
+["warn",SV('<path d="M12 4 21.5 20h-19z"/><path d="M12 10v4.5"/><path d="M12 17.4v.1"/>')],
+["contactos",SV('<path d="M5.2 4h3.6l1.7 4.6-2.2 1.4a11 11 0 0 0 5.7 5.7l1.4-2.2 4.6 1.7v3.6a2 2 0 0 1-2 2A15.6 15.6 0 0 1 3.2 6a2 2 0 0 1 2-2z"/>')],
+["guide",SV('<path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v15H5.5A1.5 1.5 0 0 0 4 20.5z"/><path d="M20 5.5A1.5 1.5 0 0 0 18.5 4H13v15h5.5a1.5 1.5 0 0 1 1.5 1.5z"/>')]];
+const KITS={
+ mochila:{i:"🎒",cats:{agua:["agua","comida","abrelatas","talheres"],saude:["primeiros","medicacao","analgesico","termometro","mascaras","higiene","oculos","bebe"],energia:["lanterna","pilhas","radio","powerbank","carregador","apito","isqueiro"],docs:["copias","dinheiro","contactos","caderno"],conforto:["manta","roupa","impermeavel","colete","mascara_po","sacos"],outros:["chaves","multiusos","brinquedo","mapa"]}},
+ casa:{i:"🏠",cats:{agua:["agua","comida","abrelatas","talheres","purificar"],saude:["primeiros","medicacao","analgesico","termometro","mascaras","higiene","bebe"],energia:["lanterna","pilhas","radio","powerbank","carregador","extintor"],docs:["copias","dinheiro","contactos"],conforto:["mantas_c","roupa","sacos"],outros:["desligar","chaves"]}},
+ carro:{i:"🚗",cats:{seguranca:["triangulo","colete","apito","lanterna","pilhas"],socorro:["primeiros","manta","cabos","pneu","combustivel"],consumo:["agua_v","comida_v","impermeavel","carregador_v","mapa","docs_v"]}},
+ animais:{i:"🐾",cats:{alimentacao:["racao","agua_a","tigelas"],saude_a:["medicacao_a","docs_a","foto"],transporte:["transportadora","trela","saco_dejetos","manta_a"]}}
+};
+const KITKEYS=Object.keys(KITS);
+const EXP=new Set(["agua","comida","primeiros","medicacao","analgesico","mascaras","bebe","pilhas","purificar","agua_v","comida_v","racao","agua_a","medicacao_a"]);
+const GUIDES={sismo:"🌍",cheias:"🌊",incendio:"🔥",calor:"🌡️",frio:"🥶",tempestade:"🌬️",apagao:"🔌",gases:"🧪",agua:"🚰",deslizamento:"⛰️"};
+const LINES=[["ambiente","🌿","808 200 520","hr24"],["ciav","☠️","800 250 250","hr24"],["suic","💙","1411","hr24"],["psi","🧠","808 24 24 24","hr24"],["apav","🤝","116 006","hra"],["vd","🛡️","800 202 148","hr24"],["crianca","🧒","116 111",""],["social","🏠","144","hr24"],["idoso","👵","800 20 35 31","hrw"],["droga","💊","1414",""]];
+const RISKS=[["cheias","🌊"],["deslizamento","⛰️"],["incendio","🔥"],["tempestade","🌬️"],["calor","🌡️"],["gases","🧪"],["sismo","🌍"]];
+const EVAC=["ev1","ev2","ev3","ev4","ev5","ev6"];
+const WMO={0:["☀️","w_clear"],1:["🌤️","w_fewcl"],2:["⛅","w_partly"],3:["☁️","w_cloudy"],45:["🌫️","w_fog"],48:["🌫️","w_fog"],51:["🌦️","w_drizzle"],53:["🌦️","w_drizzle"],55:["🌦️","w_drizzle"],56:["🌧️","w_fdrizzle"],57:["🌧️","w_fdrizzle"],61:["🌧️","w_rainl"],63:["🌧️","w_rain"],65:["🌧️","w_rainh"],66:["🌧️","w_frain"],67:["🌧️","w_frain"],71:["🌨️","w_snowl"],73:["🌨️","w_snow"],75:["❄️","w_snowh"],77:["🌨️","w_grains"],80:["🌦️","w_showers"],81:["🌧️","w_showers"],82:["⛈️","w_showersh"],85:["🌨️","w_snowsh"],86:["🌨️","w_snowsh"],95:["⛈️","w_thunder"],96:["⛈️","w_hail"],99:["⛈️","w_hail"]};
+const NIVEL={yellow:{c:"y",k:"lvl_y",n:1},orange:{c:"o",k:"lvl_o",n:2},red:{c:"r",k:"lvl_r",n:3}};
+const TIPOS={"precipitação":"t_rain","vento":"t_wind","trovoada":"t_thunder","nevoeiro":"t_fog","tempo quente":"t_hot","tempo frio":"t_cold","neve":"t_snow"};
+
+/* ===== ESTADO ===== */
+let S={};try{S=JSON.parse(localStorage.getItem("bp")||"{}")}catch(e){}
+S.k=S.k||{};S.val=S.val||{};S.meds=S.meds||{};if(!Array.isArray(S.meds.b))S.meds.b=[];S.meds.p=S.meds.p||{};S.freg=S.freg||"";S.rev=S.rev||"";
+S.plan=Object.assign({pessoas:[],fora:"",morada:"",mochila:"",desligar:"",pontos:[{},{},{}],ev:{}},S.plan||{});
+S.plan.pessoas.forEach(p=>{if(!p.id)p.id=uid()});
+if(S.plan.encontro1&&!S.plan.pontos[0].t)S.plan.pontos[0].t=S.plan.encontro1;
+if(S.plan.encontro2&&!S.plan.pontos[1].t)S.plan.pontos[1].t=S.plan.encontro2;
+function save(){try{localStorage.setItem("bp",JSON.stringify(S))}catch(e){}}
+let W={ipma:null,meteo:null,prev:null,rcm:null,mun:null,ulpc:null,bomb:null,ts:null,offline:false,loading:true};
+let pos=null,geoMsg="";
+try{const c=JSON.parse(localStorage.getItem("bp_cache")||"null");if(c){W=Object.assign(W,c);W.loading=true}}catch(e){}
+let tab="home",sub=null,kitSel="mochila",cat="agua",gsec="d",confirmaLimpar=false,pedidoInstalar=null,instalarFechado=false;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+/* ===== IDIOMA ===== */
+let lang="pt",L=window.LANG.pt;
+function pickLang(){const s=S.lang;if(s&&LOC[s])return s;const n=(navigator.language||"pt").slice(0,2).toLowerCase();return LOC[n]?n:"pt"}
+function t(k,...a){let v=OVR[k]!=null?OVR[k]:L.ui&&L.ui[k];if(v==null)v=LANG.pt.ui[k];if(v==null)return k;v=v.replace(/\{APP\}/g,APP.nome).replace(/\{MUN\}/g,APP.municipio).replace(/\{DE\}/g,APP.de);return a.length?v.replace(/\{(\d+)\}/g,(m,i)=>a[i]!=null?a[i]:""):v}
+function rsk(k){const r=tx("risks",k);return r&&typeof r==="object"?r:null}
+function tx(sec,k){let d=L[sec]&&L[sec][k];d=d!=null?d:((LANG.pt[sec]||{})[k]!=null?LANG.pt[sec][k]:k);
+  if(sec==="risks"){if((APP.riscosExcluir||[]).includes(k))return null;if(APP.riscos&&APP.riscos[k]&&typeof d==="object")d=Object.assign({},d,{t:APP.riscos[k]})}return d}
+function loadLang(l){return new Promise(r=>{if(window.LANG[l])return r();const s=document.createElement("script");s.src="lang-"+l+".js?v=45";s.onload=r;s.onerror=r;document.head.appendChild(s)})}
+async function setLang(l){await loadLang(l);if(!window.LANG[l])l="pt";lang=l;L=LANG[l];S.lang=l;save();document.documentElement.lang=l;document.documentElement.dir=l==="ur"?"rtl":"ltr";$("#langCod").textContent=l.toUpperCase();relogio();fecharModal();render()}
+function abrirIdiomas(){abrirModal(`<h2>🌐 Language · Idioma</h2>${LANGS.map(x=>`<button class="btn ${x[0]===lang?'':'s'}" onclick="setLang('${x[0]}')">${x[0]===lang?"✓ ":""}${x[2]}</button>`).join("")}<p class="stat">${esc(t("lang_note"))}</p>`)}
+const fmt=(d,o)=>new Intl.DateTimeFormat(LOC[lang],Object.assign({timeZone:TZ},o)).format(d);
+const agoraNaive=()=>new Date().toLocaleString("sv-SE",{timeZone:TZ}).replace(" ","T").slice(0,16);
+const hm=ts=>ts?fmt(new Date(ts),{hour:"2-digit",minute:"2-digit"}):"";
+const dhm=s=>{try{return fmt(new Date(s),{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})}catch(e){return s}};
+const dmy=s=>{try{return fmt(new Date(s+"T12:00:00"),{day:"2-digit",month:"2-digit",year:"numeric"})}catch(e){return s}};
+const hoje=()=>agoraNaive().slice(0,10);
+const dias=d=>Math.round((new Date(d+"T00:00:00")-new Date(hoje()+"T00:00:00"))/86400000);
+const tel=n=>"tel:"+String(n).replace(/\s/g,"");
+const tipoIpma=s=>{const k=String(s||"").toLowerCase().trim();return TIPOS[k]?t(TIPOS[k]):s};
+
+/* ===== DADOS ===== */
+async function getJSON(u,ms){const c=new AbortController(),tm=setTimeout(()=>c.abort(),ms||15000);try{const r=await fetch(u,{signal:c.signal,cache:"no-store"});if(!r.ok)throw new Error(r.status);return await r.json()}finally{clearTimeout(tm)}}
+async function carregar(){
+  W.loading=true;render();
+  const metUrl=`https://api.open-meteo.com/v1/forecast?latitude=${CFG.LAT}&longitude=${CFG.LON}&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,wind_gusts_10m_max&timezone=${encodeURIComponent(TZ)}&forecast_days=5`;
+  const [a,m,v,u,bb,ip,r0,r1,pc]=await Promise.allSettled([
+    getJSON("https://api.ipma.pt/open-data/forecast/warnings/warnings_www.json"),
+    getJSON(metUrl),
+    getJSON("avisos.json?t="+Date.now()),
+    getJSON("ulpc.json?t="+Date.now()),
+    getJSON("bombeiros.json?t="+Date.now()),
+    getJSON(`https://api.ipma.pt/open-data/forecast/meteorology/cities/daily/${CFG.IPMA_LOCAL}.json`),
+    getJSON("https://api.ipma.pt/open-data/forecast/meteorology/rcm/rcm-d0.json"),
+    getJSON("https://api.ipma.pt/open-data/forecast/meteorology/rcm/rcm-d1.json"),
+    getJSON("previsao.json?t="+Date.now())
+  ]);
+  let falhou=false;
+  if(a.status==="fulfilled"&&Array.isArray(a.value)){W.ipma=a.value.filter(x=>x.idAreaAviso===CFG.AREA_IPMA).map(x=>({tipo:x.awarenessTypeName,nivel:x.awarenessLevelID,inicio:x.startTime,fim:x.endTime,texto:x.text||""}))}else falhou=true;
+  if(m.status==="fulfilled"&&m.value&&m.value.daily){W.meteo=m.value.daily}
+  const pi=ip.status==="fulfilled"?prevIpma(ip.value):null;
+  const pcc=pc.status==="fulfilled"?prevCcom(pc.value):null;
+  W.prev=pcc||(pi&&pi.length>=3?pi:prevOM(W.meteo));if(!W.prev)falhou=true;
+  const rc=[r0,r1].map(x=>{try{const d=x.status==="fulfilled"&&x.value,n=d&&d.local&&d.local[CFG.DICO]&&d.local[CFG.DICO].data.rcm;return n>=1&&n<=5?{d:d.dataPrev,n:n}:null}catch(e){return null}});
+  if(rc[0]||rc[1])W.rcm=rc;
+  if(v.status==="fulfilled"){W.mun=v.value}
+  if(u.status==="fulfilled"){W.ulpc=u.value}
+  if(bb.status==="fulfilled"){W.bomb=bb.value}
+  W.offline=falhou;W.loading=false;
+  if(!falhou)W.ts=Date.now();
+  try{localStorage.setItem("bp_cache",JSON.stringify({ipma:W.ipma,meteo:W.meteo,prev:W.prev,rcm:W.rcm,mun:W.mun,ulpc:W.ulpc,bomb:W.bomb,ts:W.ts}))}catch(e){}
+  render();
+}
+/* ===== PREVISÃO (IPMA, 5 dias; Open-Meteo só se o IPMA falhar) ===== */
+// tipos de tempo do IPMA (idWeatherType) → ícone e texto já traduzidos (chaves dos códigos WMO)
+const IPMA_WX={1:0,2:1,3:2,4:3,5:2,6:80,7:61,8:82,9:63,10:61,11:65,12:63,13:61,14:65,15:51,16:45,17:45,18:73,19:95,20:95,21:96,22:"geada",23:95,24:3,25:3,26:45,27:3,28:85,29:71,30:71};
+const wxIcone=c=>c==="geada"?["🧊","w_frost"]:(WMO[c]||["❔",null]);
+function prevIpma(j){
+  const d=j&&Array.isArray(j.data)?j.data:null;if(!d)return null;
+  const hoje=agoraNaive().slice(0,10);
+  return d.filter(x=>x.forecastDate>=hoje).slice(0,5).map(x=>({data:x.forecastDate,wx:IPMA_WX[x.idWeatherType]??null,tmax:+x.tMax,tmin:+x.tMin,prob:x.precipitaProb!=null&&x.precipitaProb!==""?Math.round(+x.precipitaProb):null,vdir:x.predWindDir||"",vcls:+x.classWindSpeed||0,src:"ipma"}));
+}
+// previsão do painel CCOM (consenso de 6 modelos), publicada de hora a hora pelo Apps Script; só se tiver menos de 8 h
+function prevCcom(j){
+  if(!j||!j.gerado||!Array.isArray(j.dias))return null;
+  const ag=agoraNaive(),h=(new Date(ag+":00Z")-new Date(String(j.gerado).slice(0,16)+":00Z"))/36e5;
+  if(!(h>=-1&&h<8))return null;
+  const D=j.dias.filter(x=>x.data>=ag.slice(0,10)&&x.mm!=null&&x.tmax!=null).slice(0,5);
+  return D.length>=3?D.map(x=>({data:x.data,wx:x.wx,tmax:x.tmax,tmin:x.tmin,prob:x.prob,mm:x.mm,raj:x.raj,src:"ccom"})):null;
+}
+function prevOM(d){
+  if(!d||!d.time)return null;
+  return d.time.slice(0,5).map((dt,i)=>({data:dt,wx:d.weather_code[i],tmax:d.temperature_2m_max[i],tmin:d.temperature_2m_min[i],prob:d.precipitation_probability_max[i],mm:d.precipitation_sum[i],raj:d.wind_gusts_10m_max[i],src:"om"}));
+}
+function nomeDia(dt,i){
+  if(i===0||dt===agoraNaive().slice(0,10))return t("d0");
+  const d=new Date(dt+"T12:00:00");if(i===1)return t("d1");
+  try{const s=d.toLocaleDateString(lang==="zh"?"zh-CN":lang,{weekday:"short",day:"numeric"});return s}catch(e){return dt.slice(8,10)+"/"+dt.slice(5,7)}
+}
+const SETA={N:"↓",NE:"↙",E:"←",SE:"↖",S:"↑",SW:"↗",W:"→",NW:"↘"}; // seta para onde sopra o vento
+
+/* ===== PERIGO DE INCÊNDIO RURAL (IPMA, hoje e amanhã) ===== */
+const RCM_C=["","g","y","o","r","m"];
+function rcmDias(){return (W.rcm||[]).filter(Boolean).filter(x=>!x.d||x.d>=agoraNaive().slice(0,10))}
+function rcmConselho(n){return n>=4?t("rcm_a45"):n===3?t("rcm_a3"):t("rcm_a12")}
+function btnRcm(){
+  const R=rcmDias();
+  if(!R.length)return `<button class="avbtn i" onclick="abrirRcm()"><span>🔥 <b>${esc(t("rcm_t"))}</b><br><small>${esc(W.loading?t("meteo_load"):t("rcm_off")+" ipma.pt")}</small></span><span class="chev">›</span></button>`;
+  const mx=Math.max(...R.map(x=>x.n));
+  return `<button class="avbtn ${RCM_C[mx]}" onclick="abrirRcm()"><span>🔥 <b>${esc(t("rcm_t"))}</b><br><small>${R.map((x,i)=>esc(nomeDia(x.d||"",i)+": "+t("rcm_"+x.n))).join(" · ")}</small></span><span class="chev">›</span></button>`}
+function blocoRcm(){
+  const R=rcmDias();
+  if(!R.length)return `<div class="alert i"><b>🔥 ${esc(t("rcm_t"))}</b>${esc(t("rcm_off"))} <a href="https://www.ipma.pt/pt/riscoincendio/rcm.pt/" target="_blank" rel="noopener">ipma.pt</a></div>`;
+  const mx=Math.max(...R.map(x=>x.n));
+  return R.map((x,i)=>`<div class="alert ${RCM_C[x.n]}"><b>🔥 ${esc(nomeDia(x.d||"",i))}: ${esc(t("rcm_"+x.n))}</b></div>`).join("")+
+    `<p>${esc(rcmConselho(mx))}</p><p class="stat">${esc(t("rcm_src"))}</p>`}
+function abrirRcm(){abrirModal(`<h2>🔥 ${esc(t("rcm_t"))}</h2>${blocoRcm()}<button class="btn" onclick="fecharModal();go('queimas')">🔥 ${esc(t("qm_t"))}</button><button class="btn s" onclick="fecharModal()">${esc(t("close"))}</button>`)}
+
+function avisosIpma(){
+  const ag=agoraNaive();
+  return (W.ipma||[]).filter(x=>x.nivel&&x.nivel!=="green"&&NIVEL[x.nivel]&&!/agita/i.test(x.tipo||"")&&String(x.fim||"").slice(0,16)>ag).sort((p,q)=>NIVEL[q.nivel].n-NIVEL[p.nivel].n||String(p.inicio).localeCompare(String(q.inicio)));
+}
+function avisosMun(){
+  const ag=new Date();
+  return ((W.mun&&W.mun.avisos)||[]).filter(x=>x&&x.titulo&&(!x.validoAte||new Date(x.validoAte)>ag));
+}
+function cardAviso(a){return `<div class="alert ${NIVEL[a.nivel].c}"><b>⚠️ ${esc(t("aviso",t(NIVEL[a.nivel].k),tipoIpma(a.tipo)))}</b>${esc(a.texto)}<br><small>${dhm(a.inicio)} → ${dhm(a.fim)} · ${esc(t("fonte_ipma"))}${lang!=="pt"?" · "+esc(t("ipma_pt")):""}</small></div>`}
+function avTxt(a){
+  if(lang==="pt")return{t:a.titulo,x:a.texto||"",pt:false};
+  const tr=a.trad&&a.trad[lang];if(tr&&tr.titulo)return{t:tr.titulo,x:tr.texto||"",pt:false};
+  const m=a.modelo&&L.avm&&L.avm[a.modelo];if(m)return{t:m.t,x:m.x,pt:false};
+  return{t:a.titulo,x:a.texto||"",pt:true}}
+function cardMun(a){const c={vermelho:"r",laranja:"o",amarelo:"y"}[String(a.nivel||"").toLowerCase()]||"i",v=avTxt(a);return `<div class="alert ${c}"><b>📣 ${esc(v.t)}</b>${esc(v.x)}<br><small>${esc(t("mun_nome"))}${W.mun&&W.mun.atualizado?" · "+dhm(W.mun.atualizado):""}${v.pt?" · "+esc(t("mun_pt")):""}</small></div>`}
+function blocoAvisos(){
+  const M=avisosMun(),I=avisosIpma();
+  let h=M.map(cardMun).join("")+I.map(cardAviso).join("");
+  if(!h){h=W.ipma||W.mun?`<div class="alert g"><b>${esc(t("av_none_t"))}</b>${esc(t("av_none"))}</div>`:(W.loading?`<div class="alert i"><b>${esc(t("av_load"))}</b></div>`:`<div class="alert i"><b>${esc(t("av_off_t"))}</b>${esc(t("av_off"))} <a href="https://www.ipma.pt" target="_blank" rel="noopener">ipma.pt</a>.</div>`)}
+  return h;
+}
+const bbTipo=c=>({sapadores:"bb_sap",voluntarios:"bb_vol"}[c.id])?t({sapadores:"bb_sap",voluntarios:"bb_vol"}[c.id]):"";
+const bbNota=n=>n==="Telefone / Emergência"?t("bb_nota_tel"):n;
+const corpos=()=>((W.bomb&&W.bomb.corporacoes)||[]).filter(c=>c&&c.nome);
+const km=(a,b)=>{const R=6371,r=x=>x*Math.PI/180,dl=r(b.lat-a.lat),dn=r(b.lon-a.lon),h=Math.sin(dl/2)**2+Math.cos(r(a.lat))*Math.cos(r(b.lat))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))};
+function prioBomb(){
+  const C=corpos();if(C.length<2)return null;
+  const m=(W.bomb&&W.bomb.freguesias)||{};
+  if(S.freg&&m[S.freg]&&C.some(c=>c.id===m[S.freg]))return {id:m[S.freg],por:"freguesia"};
+  if(pos){let best=null;C.forEach(c=>{if(c.lat!=null&&c.lon!=null){const d=km(pos,{lat:+c.lat,lon:+c.lon});if(!best||d<best.d)best={id:c.id,d,por:"local"}}});return best}
+  return null}
+function localizar(){
+  if(!navigator.geolocation){geoMsg=t("geo_no");render();return}
+  geoMsg=t("geo_get");render();
+  navigator.geolocation.getCurrentPosition(p=>{pos={lat:p.coords.latitude,lon:p.coords.longitude};geoMsg="";render()},()=>{geoMsg=t("geo_err");render()},{timeout:15000,maximumAge:60000})}
+function blocoBombeiros(){
+  const C=corpos(),Lc=CFG.LOCAL;
+  if(!C.some(c=>c.contacto))return linha("🚒",t("c_bomb"),t("c_112"),[[t("c_local"),Lc.bombeiros]]);
+  const pr=prioBomb(),ord=C.slice().sort((a,b)=>(pr&&b.id===pr.id?1:0)-(pr&&a.id===pr.id?1:0));
+  const podeGeo=C.length>1&&C.every(c=>c.lat!=null&&c.lon!=null)&&!pos;
+  const mapa=c=>{const q=c.lat!=null&&c.lon!=null?c.lat+","+c.lon:(c.morada?c.morada:"");return q?`<br><a href="https://www.google.com/maps?q=${encodeURIComponent(q)}" target="_blank" rel="noopener">${esc(t("b_route"))}</a>`:""};
+  return `<div class="item" style="cursor:default;align-items:flex-start;flex-direction:column;gap:6px"><span><span style="font-size:24px">🚒</span> <b>${esc(t("c_bomb"))}</b><br><small class="mut">${esc(t("b_112"))}</small></span>
+  ${ord.filter(c=>c.contacto||c.morada).map(c=>{const p=pr&&c.id===pr.id;return `<div style="width:100%;border:${p?"2px solid var(--ok)":"1px solid var(--line)"};border-radius:12px;padding:9px 11px;${p?"background:var(--okbg)":""}">${p?`<small style="color:var(--ok);font-weight:700">⭐ ${esc(pr.por==="local"?t("b_first_geo",pr.d.toFixed(1).replace(".",",")):t("b_first_freg"))}</small><br>`:""}<b>${esc(c.nome)}</b>${bbTipo(c)?" <small class='mut'>· "+esc(bbTipo(c))+"</small>":""}${c.nota?" <small class='mut'>· "+esc(bbNota(c.nota))+"</small>":""}${c.morada?"<br><small class='mut'>"+esc(c.morada)+"</small>":""}${c.contacto?`<br><a href="${tel(c.contacto)}">📞 ${esc(c.contacto)}</a>`:""}${c.email?`<br><a href="mailto:${esc(c.email)}">✉️ ${esc(c.email)}</a>`:""}${mapa(c)}</div>`}).join("")}
+  ${podeGeo?`<button class="btn s" style="margin-top:2px" onclick="localizar()">📍 ${esc(t("b_nearest"))}</button>`:""}
+  ${geoMsg?`<small class="mut">${esc(geoMsg)}</small>`:""}${pos?`<small class="mut">${esc(t("b_geo_priv"))}</small>`:""}</div>`}
+function listaUlpc(){return ((W.ulpc&&W.ulpc.unidades)||[]).filter(x=>x&&x.freguesia)}
+function ulpcSel(){return listaUlpc().find(x=>x.freguesia===S.freg)||null}
+function ulpcInfo(u){
+  const tt=u.contacto?`<a href="${tel(u.contacto)}">📞 ${esc(u.contacto)}</a><br>`:"";
+  const e=u.email?`<a href="mailto:${esc(u.email)}">✉️ ${esc(u.email)}</a><br>`:"";
+  return `<div class="alert i" style="margin:10px 0 0"><b>🛟 ${esc(u.nome||("ULPC · "+u.freguesia))}</b>${u.responsavel?esc(t("u_resp"))+": "+esc(u.responsavel)+"<br>":""}${u.morada?esc(u.morada)+"<br>":""}${u.horario?esc(t("u_hor"))+": "+esc(u.horario)+"<br>":""}${tt}${e}<small>${esc(t("u_note"))}</small></div>`}
+function cardFreguesia(){
+  const Ls=listaUlpc();if(!Ls.length)return "";
+  const sel=ulpcSel();
+  return `<div class="card"><h3>${esc(t("f_title"))}</h3>
+  <select aria-label="${esc(t("f_title"))}" onchange="S.freg=this.value;save();render()"><option value="">${esc(t("f_choose"))}</option>${Ls.map(x=>`<option value="${esc(x.freguesia)}" ${x.freguesia===S.freg?"selected":""}>${esc(x.freguesia)}</option>`).join("")}</select>
+  ${sel?ulpcInfo(sel):`<p class="mut" style="margin-top:8px">${esc(t("f_hint"))}</p>`}</div>`}
+function btnIpma(){
+  const I=avisosIpma();let c="g",tt=t("ipma_none");
+  if(!W.ipma){c="i";tt=W.loading?t("ipma_load"):t("ipma_off")}
+  else if(I.length){const mx=Math.max(...I.map(a=>NIVEL[a.nivel].n));c=["","y","o","r"][mx];tt=(I.length>1?t("ipma_n",I.length):t("ipma_n1",I.length))+" · "+t(["","lvl_y","lvl_o","lvl_r"][mx])}
+  return `<button class="avbtn ${c}" onclick="abrirAvisos()"><span>⚠️ <b>${esc(t("ipma_t"))}</b><br><small>${esc(tt)}</small></span><span class="chev">›</span></button>`}
+function abrirAvisos(){
+  const I=avisosIpma();
+  let h=I.map(cardAviso).join("");
+  if(!h)h=W.ipma?`<div class="alert g"><b>${esc(t("av_none_t"))}</b>${esc(t("av_none_ipma"))}</div>`:`<div class="alert i"><b>${esc(t("av_off_t"))}</b>${esc(t("av_off"))} <a href="https://www.ipma.pt" target="_blank" rel="noopener">ipma.pt</a>.</div>`;
+  abrirModal(`<h2>⚠️ ${esc(t("ipma_modal"))}</h2>${h}<p class="stat">${W.ts?esc(t("upd",hm(W.ts)))+" ":""}${esc(t("fonte"))}</p><button class="btn s" onclick="fecharModal()">${esc(t("close"))}</button>`)}
+function abrirModal(h){fecharModal();const m=document.createElement("div");m.className="modal";m.id="modal";m.onclick=e=>{if(e.target===m)fecharModal()};m.innerHTML=`<div class="sheet" role="dialog" aria-modal="true">${h}</div>`;document.body.appendChild(m)}
+function fecharModal(){const m=$("#modal");if(m)m.remove()}
+function blocoMeteo(){
+  const P=W.prev;
+  if(!P||!P.length)return `<div class="card"><h3>${esc(t("meteo_t"))}</h3><p class="mut">${esc(W.loading?t("meteo_load"):t("meteo_off"))}</p></div>`;
+  const dia=(x,i)=>{const w=wxIcone(x.wx);
+    const chuva=x.prob!=null?`💧 ${x.prob}%`:"",mm=x.mm!=null?` · ${(Math.round(x.mm*10)/10).toLocaleString(lang==="zh"?"zh-CN":lang)} mm`:"";
+    const vento=x.src==="ipma"?(x.vcls?`💨 ${SETA[x.vdir]||""} ${esc(t("wind_"+x.vcls))}`:""):(x.raj!=null?`💨 ${Math.round(x.raj)} km/h`:"");
+    return `<div><div class="d">${esc(nomeDia(x.data,i))}</div><div class="e">${w[0]}</div><div class="t">${Math.round(x.tmax)}° <small>${Math.round(x.tmin)}°</small></div><div class="p">${esc(w[1]?t(w[1]):"—")}<br>${chuva}${mm}<br>${vento}</div></div>`};
+  const fonte=t({ipma:"meteo_foot_ipma",ccom:"meteo_foot_ccom"}[P[0].src]||"meteo_foot_om");
+  return `<div class="card"><h3>${esc(t("meteo_t"))}</h3><div class="wx">${P.map(dia).join("")}</div><p class="stat">${esc(W.offline?t("meteo_cached",hm(W.ts)):t("upd",hm(W.ts)))} ${esc(fonte)}</p></div>`+
+    `<div class="card"><h3>🔥 ${esc(t("rcm_t"))}</h3>${blocoRcm()}</div>`;
+}
+
+/* ===== INSTALAÇÃO ===== */
+const standalone=()=>matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+const ios=()=>/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();pedidoInstalar=e;if($("#modal-inst"))popupInstalar(true);if(tab==="home"&&!$("#modal"))render()});
+window.addEventListener("appinstalled",()=>{pedidoInstalar=null;fecharModal();render()});
+async function instalar(){if(!pedidoInstalar)return;pedidoInstalar.prompt();try{const r=await pedidoInstalar.userChoice;if(r&&r.outcome==="accepted"){fecharModal()}}catch(e){}pedidoInstalar=null;render()}
+function passosInstalar(){
+  if(pedidoInstalar)return `<button class="btn" onclick="instalar()">${esc(t("i_now"))}</button>`;
+  if(ios()&&/CriOS|FxiOS|EdgiOS|OPiOS/i.test(navigator.userAgent))return `<ol><li>${t("i_iosx")}</li><li>${t("i_ios3")}</li></ol>`;
+  return ios()?`<ol><li>${t("i_ios1")}</li><li>${t("i_ios2")}</li><li>${t("i_ios3")}</li></ol>`:`<ol><li>${t("i_and1")}</li><li>${t("i_and2")}</li><li>${t("i_and3")}</li></ol>`;
+}
+function popupInstalar(atualizar){
+  if(standalone())return;
+  if(!atualizar&&(instalarFechado||$("#modal")))return;
+  abrirModal(`<div id="modal-inst"><img class="logo" src="icon-192.png" alt=""><h2>${esc(t("i_title"))}</h2><p class="mut">${esc(t("i_text"))}</p>${passosInstalar()}<button class="btn s" onclick="instalarFechado=true;fecharModal()">${esc(t("i_later"))}</button></div>`);
+}
+function cardInstalar(){
+  if(standalone())return "";
+  return `<div class="card"><h3>📲 ${esc(t("i_card_t"))}</h3><p class="mut">${esc(t("i_card_d"))}</p><button class="btn" onclick="instalarFechado=false;popupInstalar()">${esc(t("i_how"))}</button></div>`;
+}
+
+/* ===== KITS ===== */
+const kitItems=k=>Object.values(KITS[k].cats).flat();
+const kTot=k=>kitItems(k).length;
+const kDone=k=>kitItems(k).filter(id=>(S.k[k]||{})[id]).length;
+const kPct=k=>Math.round(kDone(k)/kTot(k)*100);
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+function delP(i){const p=S.plan.pessoas[i];if(p&&p.id)delete S.meds.p[p.id];S.plan.pessoas.splice(i,1);save();render()}
+const medL=pid=>pid==="b"?S.meds.b:(S.meds.p[pid]=S.meds.p[pid]||[]);
+const medMax=pid=>pid==="b"?5:8;
+function medAdd(pid){const l=medL(pid);if(l.length>=medMax(pid))return;l.push({n:"",v:""});save();render()}
+function medSet(pid,i,f,v){const m=medL(pid)[i];if(!m)return;m[f]=v;save();if(f==="v")render()}
+function medDel(pid,i){medL(pid).splice(i,1);save();render()}
+function medRows(pid){const l=medL(pid);
+  return l.map((m,i)=>`<div class="mrow"><input type="text" maxlength="60" value="${esc(m.n)}" placeholder="${esc(t("med_nome"))}" aria-label="${esc(t("med_nome"))}" onchange="medSet('${pid}',${i},'n',this.value)"><input type="date" value="${esc(m.v||"")}" aria-label="${esc(t("v_label"))}" onchange="medSet('${pid}',${i},'v',this.value)"><button class="del" aria-label="${esc(t("med_rm"))}" onclick="medDel('${pid}',${i})">✕</button>${m.v?badgeVal(m.v):""}</div>`).join("")
+  +(l.length<medMax(pid)?`<button class="btn s" onclick="medAdd('${pid}')">＋ ${esc(t("med_add"))}</button>`:"")}
+function medEd(id){
+  const share=`<p class="mut" style="margin-top:6px"><small>${esc(t("med_share"))}</small></p>`;
+  if(id==="analgesico")return `<div class="meds"><b>${esc(t("med_h"))}</b>${medRows("b")}${share}</div>`;
+  const P=S.plan.pessoas;
+  if(!P.length)return `<div class="meds"><p class="mut">${esc(t("med_sem"))}</p><button class="btn s" onclick="go('plan')">${esc(t("med_ir"))}</button></div>`;
+  return `<div class="meds"><b>${esc(t("med_h"))}</b>${P.map(p=>`<div class="mp"><span>👤 <b>${esc(p.n)}</b></span>${medRows(p.id)}</div>`).join("")}${share}</div>`}
+const MEDKIT=id=>id==="medicacao"||id==="analgesico";
+function expiring(){const o=[];
+  for(const k of KITKEYS)for(const id of kitItems(k)){if(MEDKIT(id))continue;const v=S.val[k+"|"+id];if(v){const n=dias(v);if(n<=30)o.push({n,lab:tx("kits",k)+": "+tx("items",id)})}}
+  const add=(lab,m)=>{if(m&&m.v){const n=dias(m.v);if(n<=30)o.push({n,lab:"💊 "+lab+(m.n?": "+m.n:"")})}};
+  S.meds.b.forEach(m=>add(tx("items","analgesico"),m));
+  S.plan.pessoas.forEach(p=>(S.meds.p[p.id]||[]).forEach(m=>add(p.n,m)));
+  return o.sort((a,b)=>a.n-b.n)}
+function tick(k,id,v){S.k[k]=S.k[k]||{};S.k[k][id]=v;save();render()}
+function setVal(k,id,v){if(v)S.val[k+"|"+id]=v;else delete S.val[k+"|"+id];save();render()}
+function limpar(){if(!confirmaLimpar){confirmaLimpar=true;render();return}S.k[kitSel]={};kitItems(kitSel).forEach(id=>delete S.val[kitSel+"|"+id]);confirmaLimpar=false;save();render()}
+function setKit(k){kitSel=k;cat=Object.keys(KITS[k].cats)[0];confirmaLimpar=false;render()}
+function marcarRev(){S.rev=hoje();save();render()}
+function badgeVal(v){const n=dias(v);if(n<0)return `<small class="bdg r">${esc(t("v_expired"))}</small>`;if(n<=30)return `<small class="bdg o">${esc(t("v_soon",n))}</small>`;return ""}
+function kit(){
+  const cats=Object.keys(KITS[kitSel].cats);if(!cats.includes(cat))cat=cats[0];
+  const p=kPct(kitSel),rev=S.rev,vencida=!rev||dias(rev)<-180;
+  const ex=expiring();
+  return `<div class="card"><h2>${esc(t("kit_title"))}</h2><p class="mut">${esc(t("kit_intro"))}</p><p class="priv">${esc(t("priv"))}</p></div>
+  <div class="tabs">${KITKEYS.map(k=>`<button class="${k===kitSel?'on':''}" onclick="setKit('${k}')">${KITS[k].i} ${esc(tx("kits",k))}</button>`).join("")}</div>
+  <div class="card"><h3>${KITS[kitSel].i} ${esc(tx("kits",kitSel))}</h3><p class="mut">${esc(tx("kitd",kitSel))}</p><div class="bar"><i style="width:${p}%"></i></div><p class="mut" style="margin-top:6px">${kDone(kitSel)} / ${kTot(kitSel)} · ${p}%</p></div>
+  <div class="tabs">${cats.map(c=>`<button class="${c===cat?'on':''}" onclick="cat='${c}';render()">${esc(tx("cats",c))}</button>`).join("")}</div>
+  <div class="card">${KITS[kitSel].cats[cat].map(id=>{const ok=(S.k[kitSel]||{})[id],v=S.val[kitSel+"|"+id]||"";
+    return `<div class="item2"><label class="item ${ok?'done':''}"><input type="checkbox" ${ok?'checked':''} onchange="tick('${kitSel}','${id}',this.checked)"><span>${esc(tx("items",id))}</span></label>${MEDKIT(id)?medEd(id):EXP.has(id)?`<div class="vrow"><span>📅 ${esc(t("v_label"))}</span><input type="date" value="${esc(v)}" onchange="setVal('${kitSel}','${id}',this.value)" aria-label="${esc(t("v_label"))}">${v?badgeVal(v):""}</div>`:""}</div>`}).join("")}</div>
+  ${ex.length&&tab==="kit"?`<div class="alert o"><b>⏰ ${esc(t("v_alert",ex.length))}</b>${ex.slice(0,6).map(x=>esc(x.lab+" · "+(x.n<0?t("v_expired"):t("v_soon",x.n)))).join("<br>")}</div>`:""}
+  <div class="card"><h3>🔁 ${esc(t("rev_t"))}</h3><p class="mut">${esc(t("rev_d"))}</p><p class="mut" style="margin-top:6px">${rev?esc(t("rev_last",dmy(rev))):esc(t("rev_never"))}</p>${vencida&&kDone(kitSel)>0?`<div class="alert y" style="margin:8px 0 0">${esc(t("rev_due"))}</div>`:""}<button class="btn s" onclick="marcarRev()">${esc(t("rev_btn"))}</button></div>
+  <p class="foot">${esc(t("kit_tip"))}</p>
+  <button class="btn s" onclick="limpar()">${esc(confirmaLimpar?t("clear_confirm"):t("clear"))}</button>`;
+}
+
+/* ===== PLANO DA FAMÍLIA ===== */
+function addP(){const n=$("#pn").value.trim();if(!n)return;S.plan.pessoas.push({id:uid(),n,t:$("#pt").value.trim(),o:$("#po").value.trim()});save();render()}
+function setP(k,v){S.plan[k]=v;save()}
+function setPt(i,v){S.plan.pontos[i].t=v;save()}
+function evTick(i,v){S.plan.ev[i]=v;save();render()}
+function guardarLoc(i){
+  if(!navigator.geolocation){alert(t("geo_no"));return}
+  navigator.geolocation.getCurrentPosition(p=>{S.plan.pontos[i].lat=p.coords.latitude;S.plan.pontos[i].lon=p.coords.longitude;save();render()},()=>alert(t("geo_err")),{timeout:15000,maximumAge:60000})}
+function limparLoc(i){delete S.plan.pontos[i].lat;delete S.plan.pontos[i].lon;save();render()}
+function linkMapa(p){const q=p.lat!=null?p.lat+","+p.lon:(p.t||"");return q?"https://www.google.com/maps?q="+encodeURIComponent(q):""}
+function cartaoTexto(){
+  const P=S.plan,o=[];
+  o.push(APP.nome+" — "+t("card_t"));
+  o.push("112 · "+t("card_112"));
+  if(CFG.TEL_MUNICIPAL)o.push(CFG.TEL_MUNICIPAL+" · "+t("mun_t"));
+  if(P.morada)o.push(t("p_morada")+": "+P.morada);
+  P.pessoas.forEach(x=>o.push("• "+x.n+(x.t?" · "+x.t:"")+(x.o?" ("+x.o+")":"")));
+  if(P.fora)o.push(t("p_fora")+": "+P.fora);
+  P.pontos.forEach((x,i)=>{if(x.t||x.lat!=null)o.push(t("pt"+(i+1))+": "+(x.t||"")+(x.lat!=null?" "+linkMapa(x):""))});
+  if(P.mochila)o.push(t("p_mochila")+": "+P.mochila);
+  if(P.desligar)o.push(t("p_desligar")+": "+P.desligar);
+  return o.join("\n")}
+function abrirCartao(){
+  const P=S.plan;
+  const lin=(a,b)=>b?`<div class="cl"><b>${esc(a)}</b><span>${esc(b)}</span></div>`:"";
+  abrirModal(`<div class="cartao"><h2>🪪 ${esc(t("card_t"))}</h2>
+   <div class="cl big"><b>112</b><span>${esc(t("card_112"))}</span></div>
+   ${CFG.TEL_MUNICIPAL?`<div class="cl big"><b>${esc(CFG.TEL_MUNICIPAL)}</b><span>${esc(t("mun_t"))}</span></div>`:""}
+   ${lin(t("p_morada"),P.morada)}
+   ${P.pessoas.length?`<h3>${esc(t("p_pessoas"))}</h3>${P.pessoas.map(x=>`<div class="cl"><b>${esc(x.n)}</b><span>${esc(x.t||"")}${x.o?" · "+esc(x.o):""}</span></div>`).join("")}`:""}
+   ${lin(t("p_fora"),P.fora)}
+   ${P.pontos.map((x,i)=>lin(t("pt"+(i+1)),(x.t||"")+(x.lat!=null?" 📍":""))).join("")}
+   ${lin(t("p_mochila"),P.mochila)}${lin(t("p_desligar"),P.desligar)}
+   <p class="stat">${esc(t("card_foot"))}</p></div>
+   <button class="btn noprint" onclick="window.print()">🖨️ ${esc(t("card_print"))}</button>
+   ${navigator.share?`<button class="btn s noprint" onclick="navigator.share({title:APP.nome,text:cartaoTexto()}).catch(()=>{})">📤 ${esc(t("card_share"))}</button>`:""}
+   <button class="btn s noprint" onclick="fecharModal()">${esc(t("close"))}</button>`)}
+function plan(){
+  const P=S.plan,ev=P.ev||{},evDone=EVAC.filter((x,i)=>ev[i]).length;
+  const pt=(x,i)=>`<div class="pto"><label class="f">${esc(t("pt"+(i+1)))}</label><input type="text" value="${esc(x.t||"")}" oninput="setPt(${i},this.value)" placeholder="${esc(t("pt_ph"))}">
+    <div class="ptb">${x.lat!=null?`<a href="${linkMapa(x)}" target="_blank" rel="noopener">🗺️ ${esc(t("pt_map"))}</a> <button class="lnk" onclick="limparLoc(${i})">${esc(t("pt_rm"))}</button>`:`<button class="lnk" onclick="guardarLoc(${i})">📍 ${esc(t("pt_here"))}</button>${x.t?` <a href="${linkMapa(x)}" target="_blank" rel="noopener">🗺️ ${esc(t("pt_map"))}</a>`:""}`}</div></div>`;
+  return `<div class="card"><h2>${esc(t("plan_title"))}</h2><p class="mut">${esc(t("plan_intro"))}</p><p class="priv">${esc(t("priv"))}</p></div>
+  <div class="card"><h3>👨‍👩‍👧 ${esc(t("p_pessoas"))}</h3>
+   ${P.pessoas.map((x,i)=>`<div class="item" style="cursor:default"><span style="flex:1"><b>${esc(x.n)}</b> ${x.t?`<a href="${tel(x.t)}">${esc(x.t)}</a>`:""}${x.o?`<br><small class="mut">${esc(x.o)}</small>`:""}</span><button class="del" aria-label="${esc(t("remove"))}" onclick="delP(${i})">✕</button></div>`).join("")||`<p class="mut">${esc(t("p_nobody"))}</p>`}
+   <div class="row" style="margin-top:8px"><input type="text" id="pn" placeholder="${esc(t("p_name"))}" aria-label="${esc(t("p_name"))}"><input type="tel" id="pt" placeholder="${esc(t("p_phone"))}" aria-label="${esc(t("p_phone"))}"></div>
+   <input type="text" id="po" style="margin-top:8px" placeholder="${esc(t("p_notes"))}" aria-label="${esc(t("p_notes"))}">
+   <button class="btn s" onclick="addP()">+ ${esc(t("p_add"))}</button></div>
+  <div class="card"><h3>📞 ${esc(t("p_fora"))}</h3><input type="text" value="${esc(P.fora)}" oninput="setP('fora',this.value)" placeholder="${esc(t("p_fora_ph"))}"><p class="mut" style="margin-top:6px">${esc(t("p_fora_d"))}</p></div>
+  <div class="card"><h3>📍 ${esc(t("pt_title"))}</h3><p class="mut">${esc(t("pt_intro"))}</p>${P.pontos.map(pt).join("")}<p class="stat">${esc(t("pt_priv"))}</p></div>
+  <div class="card"><h3>🏠 ${esc(t("p_casa"))}</h3>
+   <label class="f">${esc(t("p_morada"))}</label><input type="text" value="${esc(P.morada)}" oninput="setP('morada',this.value)" placeholder="${esc(t("p_morada_ph"))}">
+   <label class="f">${esc(t("p_mochila"))}</label><input type="text" value="${esc(P.mochila)}" oninput="setP('mochila',this.value)" placeholder="${esc(t("p_mochila_ph"))}">
+   <label class="f">${esc(t("p_desligar"))}</label><input type="text" value="${esc(P.desligar)}" oninput="setP('desligar',this.value)" placeholder="${esc(t("p_desligar_ph"))}"></div>
+  <div class="card"><h3>🚪 ${esc(t("ev_title"))}</h3><p class="mut">${esc(t("ev_intro"))}</p>
+   ${EVAC.map((k,i)=>`<label class="item ${ev[i]?'done':''}"><input type="checkbox" ${ev[i]?'checked':''} onchange="evTick(${i},this.checked)"><span>${esc(t(k))}</span></label>`).join("")}
+   <p class="mut" style="margin-top:6px">${evDone} / ${EVAC.length}</p></div>
+  <button class="btn" onclick="abrirCartao()">🪪 ${esc(t("card_btn"))}</button>
+  `;
+}
+
+/* ===== ECRÃS ===== */
+function nav(){const tem=avisosIpma().length+avisosMun().length>0;$("#nav").innerHTML=TABS.map(x=>`<button class="${(({queimas:'home',freg:'home',tempo:'home'})[tab]||tab)===x[0]?'on':''}" onclick="go('${x[0]}')"><span class="i">${x[1]}${x[0]==="warn"&&tem?'<i class="pt"></i>':''}</span>${esc(t("nav_"+x[0]))}</button>`).join("")}
+function relogio(){const d=new Date();$("#rHora").textContent=fmt(d,{hour:"2-digit",minute:"2-digit",hourCycle:"h23"});$("#rData").textContent=fmt(d,{weekday:"short",day:"numeric",month:"short"}).replace(/\./g,"")}
+function go(tb,s){tab=tb;sub=s||null;confirmaLimpar=false;if(tb==="guide")gsec="d";render();$("#main").scrollTop=0}
+const sos=()=>`<a class="sos" href="tel:112"><b>📞 112</b><span>${esc(t("sos"))}</span></a>`;
+const sosMun=()=>!CFG.TEL_MUNICIPAL?"":`<a class="mun" href="${tel(CFG.TEL_MUNICIPAL)}"><b>📞 ${esc(CFG.TEL_MUNICIPAL)}</b><span><strong>${esc(t("mun_t"))}</strong>, ${esc(t("mun_d"))}<br>${esc(t("mun_e"))}</span></a>`;
+
+const MAIL_CB=APP.sobrantes?"mailto:"+APP.sobrantes.email+"?subject="+encodeURIComponent(APP.sobrantes.nome)+"&body="+encodeURIComponent("Venho por este meio solicitar o contacto para agendamento do serviço "+APP.sobrantes.nome+".\r\nPara o efeito indico os meus dados:\r\n\r\nNome:\r\nMorada:\r\nTelefone:\r\n"):"";
+function cardQueimas(){return `<div class="card"><h3>🔥 ${esc(t("qm_t"))}</h3><p class="mut">${esc(t("qm_d"))}</p>
+  <a class="btn" href="https://fogos.icnf.pt/InfoQueimasQueimadas/" target="_blank" rel="noopener">🔥 ${esc(t("qm_icnf"))}</a>
+  ${APP.sobrantes?`<p class="mut" style="margin-top:14px">${esc(t("qm_cb_d"))}</p>
+  <a class="btn s" href="${MAIL_CB}">✉️ ${esc(t("qm_cb"))}</a>`:""}</div>`}
+const sosCompacto=()=>`<div class="sosrow"><a class="s1" href="tel:112"><b>📞 112</b><span>${esc(t("sos_s"))}</span></a>${CFG.TEL_MUNICIPAL?`<a class="s2" href="${tel(CFG.TEL_MUNICIPAL)}"><b>📞 ${esc(CFG.TEL_MUNICIPAL)}</b><span>${esc(t("mun_s"))}</span></a>`:""}</div>`;
+function meteoCompacto(){
+  const P=W.prev;
+  if(!P||!P.length)return `<button class="avbtn i" onclick="go('tempo')"><span>🌦️ <b>${esc(t("meteo_t"))}</b><br><small>${esc(W.loading?t("meteo_load"):t("meteo_off"))}</small></span><span class="chev">›</span></button>`;
+  const x=P[0],w=wxIcone(x.wx);
+  return `<button class="avbtn i" onclick="go('tempo')"><span>${w[0]} <b>${Math.round(x.tmax)}° / ${Math.round(x.tmin)}°</b> · ${esc(w[1]?t(w[1]):"")}<br><small>${esc(t("meteo_5d"))}${x.prob!=null?" · 💧 "+x.prob+"%":""}</small></span><span class="chev">›</span></button>`}
+const voltar=()=>`<button class="back" onclick="go('home')"><span class="chev0">‹</span> ${esc(t("nav_home"))}</button>`;
+const pgQueimas=()=>voltar()+`<div class="card"><h3>🔥 ${esc(t("rcm_t"))}</h3>${blocoRcm()}</div>`+cardQueimas();
+const pgFreg=()=>voltar()+(cardFreguesia()||`<div class="card"><p class="mut">${esc(t("meteo_load"))}</p></div>`);
+const pgTempo=()=>voltar()+blocoMeteo();
+function home(){
+  const ex=expiring();
+  return sosCompacto()+avisosMun().map(cardMun).join("")+btnIpma()+btnRcm()+meteoCompacto()+
+  (ex.length?`<button class="avbtn o" onclick="go('kit')"><span>⏰ <b>${esc(t("v_alert",ex.length))}</b><br><small>${esc(ex[0].lab)} · ${esc(ex[0].n<0?t("v_expired"):t("v_soon",ex[0].n))}</small></span><span class="chev">›</span></button>`:"")+
+  `<div class="grid">
+   <button class="tile" onclick="go('kit')"><span class="i">🎒</span><b>${esc(t("h_kits"))}</b><small>${esc(tx("kits","mochila"))}: ${kDone("mochila")} / ${kTot("mochila")}</small><div class="bar"><i style="width:${kPct("mochila")}%"></i></div></button>
+   <button class="tile" onclick="go('plan')"><span class="i">👨‍👩‍👧</span><b>${esc(t("h_plan"))}</b><small>${esc(S.plan.pessoas.length?t("h_people",S.plan.pessoas.length):t("h_todo"))}</small></button>
+   <button class="tile" onclick="go('guide')"><span class="i">📖</span><b>${esc(t("h_guides"))}</b><small>${esc(t("h_guides_d"))}</small></button>
+   <button class="tile" onclick="go('contactos')"><span class="i">📞</span><b>${esc(t("h_contacts"))}</b><small>${esc(t("h_contacts_d"))}</small></button>
+   <button class="tile" onclick="go('queimas')"><span class="i">🔥</span><b>${esc(t("qm_t"))}</b><small>${esc(t("qm_s"))}</small></button>
+   <button class="tile" onclick="go('freg')"><span class="i">${ICPC}</span><b>${esc(t("h_freg"))}</b><small>${esc(S.freg||t("h_freg_p"))}</small></button>
+  </div>`+(standalone()?"":`<button class="avbtn i" onclick="instalarFechado=false;popupInstalar()"><span>📲 <b>${esc(t("i_card_t"))}</b></span><span class="chev">›</span></button>`)+
+  `<p class="foot">${esc(t("foot"))}<br><a href="privacidade.html?l=${lang}">${esc(PPL[lang]||PPL.pt)}</a></p>`;
+}
+const ICPC='<svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true" style="display:block"><path d="M13 3.2 24 22.2H2Z" fill="#f58220" stroke="#f58220" stroke-width="2.4" stroke-linejoin="round"/><path d="M13 9.2 18.6 19H7.4Z" fill="none" stroke="#fff" stroke-width="1.6" stroke-linejoin="round" opacity=".9"/></svg>';
+function linha(ic,nome,desc,tels,extra){
+  return `<div class="item" style="cursor:default;align-items:flex-start"><span style="font-size:24px">${ic}</span><span style="flex:1"><b>${esc(nome)}</b><br><small class="mut">${esc(desc)}</small>${tels.filter(x=>x[1]).map(x=>`<br><a href="${tel(x[1])}">📞 ${esc(x[1])}</a> <small class="mut">${esc(x[0])}</small>`).join("")}${extra||""}</span></div>`}
+function ulpcTodas(){
+  const L=listaUlpc().slice().sort((a,b)=>a.freguesia.localeCompare(b.freguesia,lang));
+  const corpo=L.map(u=>`<div class="item" style="cursor:default;align-items:flex-start;padding-inline-start:0"><span style="flex:1"><b>${esc(u.freguesia)}</b>${u.contacto?`<br><a href="${tel(u.contacto)}">📞 ${esc(u.contacto)}</a>`:""}${u.email?`<br><a href="mailto:${esc(u.email)}">✉️ ${esc(u.email)}</a>`:""}</span></div>`).join("");
+  return `<div class="item" style="cursor:default;align-items:flex-start"><span style="flex:none">${ICPC}</span><span style="flex:1"><b>${esc(t("pc_ul_n"))}</b><br><small class="mut">${esc(t("pc_ul_d"))}</small>${L.length?`<details style="margin-top:6px"><summary style="cursor:pointer;color:var(--pri)">${esc(t("pc_ul_s",L.length))}</summary>${corpo}</details>`:""}</span></div>`}
+function contactos(){
+  const Lc=CFG.LOCAL;
+  return sos()+sosMun()+
+  `<div class="card"><h2>${esc(t("h_contacts"))}</h2><p class="mut">${esc(t("c_intro"))}</p></div>
+  <div class="card"><h3>${esc(t("sec_seg"))}</h3>
+  ${blocoBombeiros()}
+  ${CFG.CRUZ_VERMELHA_TEL?linha("➕",t("c_cv"),t("c_cv_d"),[[t("c_noemerg"),CFG.CRUZ_VERMELHA_TEL]]):""}
+  ${linha("👮",t("c_psp"),t("c_112"),[[t("c_local"),Lc.psp]])}
+  ${linha("🛡️","GNR",t("c_112"),[[t("c_local"),Lc.gnr]])}
+  ${APP.policiaMunicipal?linha("🚔",t("c_pm"),t("c_pm_d"),[[t("c_local"),APP.policiaMunicipal.tel]]):""}
+  </div>
+  <div class="card"><h3>${esc(t("sec_pc"))}</h3>
+  ${linha(ICPC,t("pc_cs_n"),t("pc_cs_d"),CFG.CSREPC_TEL.map(n=>[t("c_noemerg"),n]))}
+  ${linha(ICPC,t("pc_sm_n"),t("pc_sm_d"),[[t("c_noemerg"),CFG.SMPC_TEL]],`<br><a href="mailto:${CFG.SMPC_EMAIL}">✉️ ${esc(CFG.SMPC_EMAIL)}</a>`)}
+  ${ulpcTodas()}
+  </div>
+  <div class="card"><h3>${esc(t("sec_saude"))}</h3>
+  ${CFG.HOSPITAL_TEL?linha("🏥",t("c_hosp"),t("c_hosp_d"),[[t("c_hosp_t"),CFG.HOSPITAL_TEL]]):""}
+  ${linha("🩺",t("c_s24"),t("c_s24_d2"),[[t("hr24"),'808 24 24 24']])}
+  </div>
+  <div class="card"><h3>${esc(t("ln_title"))}</h3><p class="mut">${esc(t("ln_intro"))}</p>
+  ${LINES.map(x=>{const d=tx("lines",x[0]);return linha(x[1],d.n,d.d,[[x[3]?t(x[3]):"",x[2]]])}).join("")}</div>`;
+}
+function warn(){
+  return `<div class="card"><h2>${esc(t("nav_warn"))}</h2><p class="mut">${esc(t("w_intro"))}</p></div>`+blocoAvisos()+`<div class="card"><h3>🔥 ${esc(t("rcm_t"))}</h3>${blocoRcm()}</div>`+
+  `<button class="btn s" onclick="carregar()">${esc(W.loading?t("w_updating"):t("w_update"))}</button>
+  <button class="btn" onclick="go('contactos')">📞 ${esc(t("h_contacts"))}</button>
+  <p class="foot">${W.ts?esc(t("w_last",hm(W.ts)))+" ":""}${esc(t("w_sources"))}</p>`;
+}
+
+/* ===== GUIAS ===== */
+function guide(){
+  if(sub&&GUIDES[sub]){
+    const g=tx("guides",sub),rk0=rsk(sub),secs=[["a","g_antes"],["d","g_durante"],["p","g_depois"]],ic=GUIDES[sub];
+    const lista=(g&&g[gsec])||[];
+    return `<button class="back" onclick="go('guide')"><span class="chev0">‹</span> ${esc(t("nav_guide"))}</button><div class="card"><h2>${ic} ${esc(g.n)}</h2>${rk0?`<p class="mut">${esc(rk0.t)}</p>`:""}
+    <div class="tabs">${secs.map(s=>`<button class="${s[0]===gsec?'on':''}" onclick="gsec='${s[0]}';render()">${esc(t(s[1]))}</button>`).join("")}</div>
+    ${lista.map((x,i)=>`<div class="step"><em>${i+1}</em><span>${esc(x)}</span></div>`).join("")}</div><div style="margin-top:12px">${sos()}${sosMun()}</div>`}
+  return `<div class="card"><h2>${esc(t("guide_title"))}</h2><p class="mut">${esc(t("guide_intro"))}</p></div>
+  <div class="grid">${Object.keys(GUIDES).sort((x,y)=>tx("guides",x).n.localeCompare(tx("guides",y).n,lang)).map(k=>{const rk=rsk(k);return `<button class="tile" onclick="go('guide','${k}')"><span class="i">${GUIDES[k]}</span><b>${esc(tx("guides",k).n)}</b>${rk?`<small class="mut" style="font-weight:400;line-height:1.3;margin-top:4px;text-align:start">${esc(rk.t)}</small>`:""}</button>`}).join("")}</div>
+  <p class="stat">${esc(t("risk_src"))}</p>`;
+}
+function render(){const y=$("#main").scrollTop;$("#hsub").textContent=t("sub");nav();$("#main").innerHTML={home,kit,plan,warn,contactos,guide,queimas:pgQueimas,freg:pgFreg,tempo:pgTempo}[tab]();$("#main").scrollTop=y}
+
+(async function arranque(){
+  lang=pickLang();await loadLang(lang);if(!window.LANG[lang])lang="pt";L=LANG[lang];
+  document.documentElement.lang=lang;document.documentElement.dir=lang==="ur"?"rtl":"ltr";$("#langCod").textContent=lang.toUpperCase();
+  $("#btnLang").onclick=abrirIdiomas;
+  const aplicaTema=()=>{const d=document.documentElement.dataset.theme;$("#btnTema").textContent=d==="dark"?"☀️":"🌙";$("#metaTema").content=d==="dark"?"#0b1220":"#0b5cab"};
+  $("#btnTema").onclick=()=>{const n=document.documentElement.dataset.theme==="dark"?"light":"dark";document.documentElement.dataset.theme=n;try{localStorage.setItem("bp_theme",n)}catch(e){}aplicaTema()};aplicaTema();
+  relogio();setInterval(relogio,15000);
+  render();carregar();setTimeout(()=>popupInstalar(),1200);
+})();
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&(!W.ts||Date.now()-W.ts>600000))carregar()});
+if("serviceWorker" in navigator&&location.protocol==="https:")window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+</script>
+</body>
+</html>

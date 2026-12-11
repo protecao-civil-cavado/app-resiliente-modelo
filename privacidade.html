@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Política de privacidade</title>
+<meta name="description" content="Política de privacidade da aplicação Resiliente do município.">
+<link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#0b5cab">
+<style>
+:root{color-scheme:light dark}
+body{margin:0;font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans","Noto Sans Devanagari","Noto Nastaliq Urdu",sans-serif;background:#f4f6fa;color:#14202e}
+@media (prefers-color-scheme:dark){body{background:#0b1220;color:#e6ecf3}main{background:#121b2c!important}a{color:#7fb6ff!important}.mut{color:#9fb0c4!important}select{background:#121b2c;color:#e6ecf3}}
+header{background:#0b5cab;color:#fff;padding:18px 20px;display:flex;gap:12px;align-items:flex-start;justify-content:space-between}
+header h1{margin:0;font-size:20px}
+header p{margin:4px 0 0;font-size:14px;opacity:.9}
+select{font:inherit;font-size:14px;padding:4px 6px;border-radius:8px;border:1px solid #ffffff80}
+main{max-width:720px;margin:16px auto;background:#fff;border-radius:14px;padding:8px 22px 22px}
+h2{font-size:17px;margin:22px 0 6px}
+ul{padding-inline-start:20px}li{margin:4px 0}
+a{color:#0b5cab}
+.mut{color:#5a6b7d;font-size:14px}
+.nota{font-size:14px;border-inline-start:3px solid #0b5cab;padding:2px 10px;margin:12px 0}
+.voltar{display:inline-block;margin-top:18px;font-weight:600}
+.ltr{direction:ltr;unicode-bidi:isolate}
+</style>
+</head>
+<body>
+<header>
+<div><h1 id="titulo">Política de privacidade</h1><p id="sub"></p></div>
+<select id="idioma" aria-label="Idioma / Language">
+<option value="pt">Português</option><option value="en">English</option><option value="es">Español</option><option value="fr">Français</option>
+<option value="hi">हिन्दी</option><option value="ne">नेपाली</option><option value="ur">اردو</option><option value="zh">中文</option><option value="uk">Українська</option>
+</select>
+</header>
+<main id="conteudo"></main>
+<script src="config.js"></script>
+<script>window.LANG=window.LANG||{}</script>
+<script src="privacidade-i18n.js?v=45"></script>
+<script>
+const V="45",ATUALIZADO="2026-12-01",
+  A=Object.assign({municipio:'Município',de:'de',nome:'',smpc:{}},window.APP||{}),NOMEAPP=A.nome||(A.municipio+' Resiliente'),
+  EMAIL=(A.smpc&&A.smpc.email)?'<a class="ltr" href="mailto:'+A.smpc.email+'">'+A.smpc.email+'</a>':'(email do SMPC)',
+  TEL=(A.smpc&&A.smpc.tel)?'<a class="ltr" href="tel:+351'+A.smpc.tel.replace(/\D/g,'')+'">'+A.smpc.tel+'</a>':'(telefone do SMPC)',
+  CNPD='<a class="ltr" href="https://www.cnpd.pt" target="_blank" rel="noopener">www.cnpd.pt</a>',
+  LOC={pt:"pt-PT",en:"en-GB",es:"es-ES",fr:"fr-FR",hi:"hi-IN",zh:"zh-CN",ne:"ne-NP",ur:"ur-PK",uk:"uk-UA"},
+  esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function carregar(l){return new Promise(r=>{if(window.LANG[l])return r();const s=document.createElement("script");s.src="lang-"+l+".js?v="+V;s.onload=r;s.onerror=r;document.head.appendChild(s)})}
+function escolher(){
+  const p=new URLSearchParams(location.search).get("l");if(p&&PP[p])return p;
+  try{const s=JSON.parse(localStorage.getItem("bp")||"{}");if(s.lang&&PP[s.lang])return s.lang}catch(e){}
+  const n=(navigator.language||"pt").slice(0,2).toLowerCase();return PP[n]?n:"pt";
+}
+async function mostrar(l){
+  await carregar(l);await carregar("pt");
+  const P=PP[l],ui=(window.LANG[l]&&LANG[l].ui)||{},pt=(LANG.pt&&LANG.pt.ui)||{},
+    lbl=k=>esc(ui[k]||pt[k]||k),
+    sub=s=>esc(s).replace(/\{APP\}/g,NOMEAPP).replace(/\{MUN\}/g,A.municipio).replace(/\{DE\}/g,A.de).replace("{EMAIL}",EMAIL).replace("{TEL}",TEL).replace("{CNPD}",CNPD)
+      .replace("{NEAR}",lbl("b_nearest")).replace("{HERE}",lbl("pt_here")).replace("{ROUTE}",lbl("b_route"));
+  document.documentElement.lang=LOC[l];document.documentElement.dir=P.dir;document.title=P.title+" – "+NOMEAPP;
+  document.getElementById("titulo").textContent=P.title;document.getElementById("sub").textContent=P.sub.replace(/\{APP\}/g,NOMEAPP).replace(/\{MUN\}/g,A.municipio).replace(/\{DE\}/g,A.de);
+  document.getElementById("idioma").value=l;
+  let d;try{d=new Date(ATUALIZADO+"T12:00:00").toLocaleDateString(LOC[l],{day:"numeric",month:"long",year:"numeric"})}catch(e){d=ATUALIZADO}
+  let h=`<p class="mut">${esc(P.upd)}: ${esc(d)}</p>`;
+  if(P.note)h+=`<p class="nota">${esc(P.note)} <a href="?l=pt">Português</a></p>`;
+  for(const[t,bl]of P.s){h+=`<h2>${esc(t)}</h2>`;for(const b of bl)h+=Array.isArray(b)?"<ul>"+b.map(x=>`<li>${sub(x)}</li>`).join("")+"</ul>":`<p>${sub(b)}</p>`}
+  h+=`<a class="voltar" href="./">${esc(P.back)}</a>`;
+  document.getElementById("conteudo").innerHTML=h;
+  history.replaceState(null,"","?l="+l);
+}
+document.getElementById("idioma").onchange=e=>mostrar(e.target.value);
+mostrar(escolher());
+</script>
+</body>
+</html>
